@@ -1,3 +1,3 @@
-# apriljp.github.io
+# [Swell](https://apriljp.github.io/)
 
-##### This is my portfolio. Check it out!
+An animated sunset surf break drawn with the Canvas API.
