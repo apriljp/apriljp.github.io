@@ -10,10 +10,21 @@
 <style>
 html,body { margin:0; height:100%; overflow:hidden; background:#083d50 }
 canvas { display:block; width:100%; height:100%; touch-action:manipulation }
+#rider {
+ position:fixed; top:0; left:0; width:250px; height:182px;
+ transform-origin:0 0; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+ /* The silhouette and board, including room for the hands as the rider banks. */
+ clip-path:polygon(76px 5px,173px 5px,174px 18px,225px 11px,231px 64px,
+ 170px 86px,174px 111px,194px 134px,249px 134px,248px 181px,
+ 0px 181px,0px 128px,65px 130px,71px 109px,13px 111px,
+ 10px 36px,75px 30px);
+}
+#rider:focus-visible { clip-path:none; outline:4px solid #fff8cb; border-radius:50%; box-shadow:0 0 0 7px #093848 }
 </style>
 </head>
 <body>
 <canvas role="img" aria-label="A surfer rides a turquoise wave beneath a setting sun."></canvas>
+<a id="rider" href="https://apriljp.github.io/riptide/" aria-label="Play Riptide"></a>
 <script>
 (()=>{
 'use strict';
@@ -349,6 +360,7 @@ function surfer(t){
  const x=anchor+sx*(59*sin(.92*t)-22*cos(t*1.49)),y=water+sy*(-24+39*b+10*sin(2.65*t)+4*sin(4.23*t))
  const scale=limit(.6+sx*.42,.80,1.18)
  const tilt=-.155*cos(t*1.63)+.032*sin(t*3.2)+.035
+ followRider(x,y,tilt,scale)
  ctx.save();ctx.translate(x,y);ctx.rotate(tilt);ctx.scale(scale,scale)
  seed=325
  blob(18,1,97,6,'#00273d',.85)
@@ -468,6 +480,16 @@ function drawRider(ctx,t,bank){
 }
 
 const canvas=document.querySelector('canvas')
+const rider=document.getElementById('rider')
+// Keep a native link in board coordinates, including on high-density screens.
+let cssX,cssY
+function followRider(x,y,tilt,scale){
+ rider.style.transform='scale('+cssX+','+cssY+') translate('+x+'px,'+y+'px) rotate('+tilt+'rad) scale('+scale+') translate(-130px,-160px)'
+}
+// A wave can move between press and release. Keep the tap on the original link.
+rider.addEventListener('pointerdown',e=>{
+ if(e.isPrimary && e.button===0)rider.setPointerCapture(e.pointerId)
+})
 const screen=canvas.getContext('2d',{alpha:false})
 const backdrop=document.createElement('canvas')
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
@@ -497,6 +519,7 @@ function fit(){
  canvas.width=backdrop.width=Math.round(w*d)
  canvas.height=backdrop.height=Math.round(h*d)
  pixels=Math.min(canvas.width/795,canvas.height/900)
+ cssX=w*pixels/canvas.width;cssY=h*pixels/canvas.height
  layout(canvas.width/pixels,canvas.height/pixels)
  const bg=backdrop.getContext('2d',{alpha:false})
  bg.setTransform(pixels,0,0,pixels,0,0)
